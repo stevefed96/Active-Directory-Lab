@@ -1,74 +1,159 @@
-# Active-Directory-Lab
 
-Project Status: In Progress
+# Active Directory Home Lab
 
-Project Overview
+**Project Status: Completed — Core Lab**
 
-This project documents the setup, configuration, and administration of a virtualized Windows Server environment using Active Directory Domain Services (AD DS).
+## Project Overview
 
-The goal is to develop practical IT support and system administration skills through hands-on experience with user management, network configuration, access controls, and troubleshooting.
+This project documents the deployment, configuration, administration, and troubleshooting of a virtualized Windows Active Directory environment.
 
-This lab will also provide a foundation for future cybersecurity projects involving identity management, security monitoring, and incident investigation.
+Using Windows Server 2025 and Windows 11 Pro in Oracle VirtualBox, I built an isolated domain environment to develop practical skills in Windows administration, identity and access management, network troubleshooting, Group Policy, and security event analysis.
 
-Objectives
+The lab includes hands-on configuration, verification, and troubleshooting exercises, supported by screenshots and technical documentation.
 
-Install and configure Windows Server in a virtualized environment.
+## Lab Environment
 
-Deploy Active Directory Domain Services and configure a domain controller.
+| Component | Configuration |
+|---|---|
+| Virtualization Platform | Oracle VirtualBox |
+| Domain Controller | DC01 — Windows Server 2025 |
+| Client Workstation | CLIENT01 — Windows 11 Pro |
+| Active Directory Domain | ad.lab.test |
+| Virtual Network | AD-LAB (Internal Network) |
+| Domain Controller IP | 192.168.50.10 |
+| Client IP | 192.168.50.20 |
+| Domain Services | Active Directory Domain Services (AD DS), DNS |
 
-Configure DNS and join a Windows workstation to the domain.
+## Technical Accomplishments
 
-Create and manage user accounts, security groups, and Organizational Units (OUs).
+### 1. Windows Server and Active Directory Deployment
 
-Implement and test Group Policy Objects (GPOs).
+- Installed and configured Windows Server 2025.
+- Deployed Active Directory Domain Services and DNS.
+- Promoted DC01 to a domain controller for `ad.lab.test`.
+- Configured static IPv4 addressing and verified DNS service records.
+- Joined a Windows 11 Pro workstation to the domain.
 
-Troubleshoot common authentication and connectivity issues.
+### 2. User and Group Administration
 
-Explore Windows security logs and account-related security events.
+- Created Organizational Units for users, computers, and security groups.
+- Created and managed domain user accounts.
+- Configured departmental security groups: SG-IT, SG-Finance, and SG-Sales.
+- Practiced password resets and disabling and re-enabling user accounts.
+- Verified account information and group membership using PowerShell.
 
-Technologies & Tools
+### 3. Group Policy Management
 
-Oracle VirtualBox — Virtualization platform
+- Created and linked a custom Group Policy Object named `GPO-Workstation-Security`.
+- Configured a 600-second workstation inactivity lock.
+- Used `gpupdate` to refresh policy settings.
+- Used `gpresult` to verify GPO application.
+- Confirmed that CLIENT01 automatically locked after the configured inactivity period.
 
-Windows Server — Server operating system
+### 4. File Sharing and Access Control
 
-Windows 11 — Client workstation
+- Configured departmental SMB network shares.
+- Implemented NTFS and share permissions using Active Directory security groups.
+- Tested authorized and unauthorized file access from CLIENT01.
+- Verified that employees could access their assigned departmental resources while access by other departments was restricted.
 
-Active Directory Domain Services (AD DS) — Centralized identity management
+### 5. Windows Security Event Analysis
 
-DNS — Domain name resolution
+- Investigated successful logon events (Event ID 4624).
+- Investigated failed logon events (Event ID 4625).
+- Examined Kerberos pre-authentication failures (Event ID 4771).
+- Used Event Viewer to identify account and authentication activity.
+- Inspected and configured Kerberos auditing using `auditpol`.
+- Identified authentication failure codes and originating client addresses.
 
-Group Policy — Centralized configuration and security settings
+## Troubleshooting Highlights
 
-PowerShell — Windows administration and automation
-Project Status: In Progress
+### Case 1: Finance Share — Access Denied
 
-- [ ] Install Windows Server 2025
-- [ ] Configure Active Directory and DNS
-- [ ] Create a Windows 11 client virtual machine
-- [ ] Join the Windows client to the domain
-- [ ] Create users, groups, and Organizational Units
-- [ ] Configure Group Policy
-- [ ] Perform account troubleshooting exercises
-- [ ] Examine Windows security event logs
-- [ ] Document project results and lessons learned
+**Problem:** A Finance department user was denied access to the Finance network share despite belonging to the appropriate Active Directory security group.
 
-Documentation
+**Investigation:**
+- Verified the user's identity and group membership using `whoami`.
+- Inspected SMB share permissions with `Get-SmbShareAccess`.
+- Inspected NTFS permissions with `icacls`.
+- Identified missing NTFS permissions for the SG-Finance group.
 
-This repository will include configuration walkthroughs, screenshots, troubleshooting examples, and explanations of the technologies used.
+**Resolution:** Granted the appropriate NTFS Modify permissions and verified that the authorized user could access and modify files.
 
-Each major lab activity will document the configuration process, verification steps, encountered problems, and their solutions.
+**Validation:** Confirmed that an unauthorized IT department user remained unable to access the Finance share.
 
-Skills Developed
+### Case 2: Missing Kerberos Authentication Failure Events
 
-This section will be updated as project milestones are completed.
+**Problem:** Event ID 4771 was not appearing in the domain controller's Security log after a controlled failed authentication attempt.
 
-Future Enhancements
+**Investigation:**
+- Examined the Kerberos Authentication Service audit policy using `auditpol`.
+- Discovered that only successful authentication events were being audited.
 
-Automate common administrative tasks using PowerShell.
+**Resolution:** Enabled failure auditing for the Kerberos Authentication Service.
 
-Investigate failed login attempts and account lockouts.
+**Validation:** Generated a new controlled authentication failure and confirmed Event ID 4771, including the account name, originating client IP address, and failure code `0x18`.
 
-Integrate Windows event logs with a security monitoring platform.
+## Lab Documentation
 
-Simulate and document common IT security incidents.
+Each section contains technical explanations, configuration procedures, verification steps, and supporting screenshots.
+
+| Section | Documentation |
+|---|---|
+| 01 | [Windows Server Setup](documentation/01-windows-server-setup.md) |
+| 02 | [Network Configuration](documentation/02-network-configuration.md) |
+| 03 | [Active Directory Setup](documentation/03-active-directory-setup.md) |
+| 04 | [User Administration](documentation/04-user-administration.md) |
+| 05 | [NTFS Permissions](documentation/05-ntfs-permissions.md) |
+| 06 | [Group Policy](documentation/06-group-policy.md) |
+| 07 | [Windows Client Setup](documentation/07-windows-client-setup.md) |
+| 08 | [Network Share Access Control](documentation/08-network-share-access-control.md) |
+| 09 | [Security Event Log Analysis](documentation/09-security-event-log-analysis.md) |
+
+## Technologies and Tools
+
+- Windows Server 2025
+- Windows 11 Pro
+- Oracle VirtualBox
+- Active Directory Domain Services (AD DS)
+- DNS
+- Group Policy Management Console (GPMC)
+- Active Directory Users and Computers (ADUC)
+- PowerShell
+- Windows Event Viewer
+- SMB File Sharing
+- NTFS Permissions
+- Windows Security Auditing
+
+## Skills Demonstrated
+
+- Windows Server administration
+- Active Directory administration
+- User account provisioning and management
+- Identity and access management (IAM) fundamentals
+- Security group administration
+- DNS and network troubleshooting
+- Group Policy configuration and verification
+- File system access control
+- Authentication troubleshooting
+- Windows security event investigation
+- Technical documentation and problem resolution
+
+## Future Enhancements
+
+Potential extensions to this lab include:
+
+- Automating user provisioning and account management with PowerShell.
+- Investigating account lockouts and additional authentication scenarios.
+- Forwarding Windows security events to a SIEM platform.
+- Developing additional security monitoring and incident investigation scenarios.
+
+These enhancements are outside the scope of the completed core lab.
+
+## Conclusion
+
+This project provided practical experience deploying, administering, securing, and troubleshooting a Windows Active Directory environment.
+
+Beyond configuring core domain services, the lab emphasized validating security controls and investigating technical problems.
+
+The completed exercises provide a foundation for IT support, system administration, identity and access management, and entry-level cybersecurity work.
