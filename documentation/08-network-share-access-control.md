@@ -37,9 +37,9 @@ Troubleshoot and resolve an access-denied issue caused by incorrect NTFS permiss
 
 On DC01, configured SMB sharing for the following directories:
 
-- C:\LabShares\IT
-- C:\LabShares\Finance
-- C:\LabShares\Sales
+- `C:\LabShares\IT`
+- `C:\LabShares\Finance`
+- `C:\LabShares\Sales`
 
 Enabled Advanced Sharing for each folder.
 
@@ -51,9 +51,9 @@ Removed Everyone from each share's permissions list.
 
 ### Network Paths
 
-- \\DC01\IT
-- \\DC01\Finance
-- \\DC01\Sales
+- `\\DC01\IT`
+- `\\DC01\Finance`
+- `\\DC01\Sales`
 
 ### Technical Explanation
 
@@ -63,13 +63,17 @@ Windows evaluates both SMB share permissions and NTFS permissions when accessing
 
 The most restrictive applicable permissions determine effective access.
 
+### Lab Architecture Note
+
+For this isolated home lab, departmental SMB shares were hosted on DC01 for convenience. In a production environment, a dedicated file server would generally be preferable to separate file-sharing from domain controller responsibilities.
+
 ## 2. Test IT Department Access
 
 Signed in to CLIENT01 using AD\jsmith.
 
 Opened:
 
-\\DC01\IT
+`\\DC01\IT`
 
 Successfully created IT-Access-Test.txt.
 
@@ -91,7 +95,7 @@ This confirmed that IT access was restricted to the authorized security group.
 
 Sarah Johnson belonged to SG-Finance but received Access Denied when attempting to access:
 
-\\DC01\Finance
+`\\DC01\Finance`
 
 ### Investigation
 
@@ -119,7 +123,13 @@ The SG-Finance group was missing from the Finance folder's NTFS permissions.
 
 Although the network share allowed the group access, the NTFS permissions did not grant the necessary folder access.
 
-![Finance Permissions Before Fix](../screenshots/finance-ntfs-permissions-before-fix.webp)
+### Comparison With Earlier Testing
+
+During the initial NTFS configuration and Effective Access testing documented in [Section 05](05-ntfs-permissions.md), the Finance permissions appeared to be correctly configured. However, during subsequent SMB testing, the `icacls` output showed that the `SG-Finance` entry was missing.
+
+The missing permission explained Sarah Johnson's access-denied result. The exact reason it was absent during later testing was not established. Restoring Modify permissions resolved the issue without granting unauthorized access.
+
+![Finance Permissions Before Fix](../screenshots/finance-ntfs-permissions-before-fix.png)
 
 ### Resolution
 
@@ -157,7 +167,7 @@ Signed in to CLIENT01 using AD\mbrown.
 
 Opened:
 
-\\DC01\Sales
+`\\DC01\Sales`
 
 Successfully created Sales-Access-Test.txt.
 
@@ -204,8 +214,6 @@ All performed tests produced the expected results.
 - Testing authorized and unauthorized users helps verify least-privilege access.
 - Effective troubleshooting requires identifying the root cause before changing permissions.
 
-## 8. Next Steps
+## 8. Related Lab Work
 
-Investigate Windows Security Event Logs to identify successful and failed authentication events.
-
-Use Event Viewer to understand how Windows records authentication activity and how those records support IT troubleshooting and security investigations.
+Following these network-share access tests, authentication events and Kerberos auditing were investigated in [Section 09 — Security Event Log Analysis](09-security-event-log-analysis.md).
