@@ -168,15 +168,19 @@ The Effective Access tool helps administrators evaluate the permissions a partic
 
 CREATOR OWNER is a special Windows security identity that can grant permissions to users who create objects within a folder, depending on how the permission entry is configured.
 
-## 8. Verification Limitations
+## 8. Verification Scope and Follow-Up
 
-Effective Access calculations were performed directly on DC01.
+The initial Effective Access checks were performed directly on DC01 before the departmental folders were configured as SMB network shares.
 
-These checks evaluate NTFS permissions but are not equivalent to testing file access through a domain-joined workstation.
+These checks evaluated NTFS permissions but did not demonstrate end-to-end network access from a domain-joined workstation.
 
-Actual user sign-in and file-access testing will be performed during the Windows client integration portion of the lab.
+During later SMB testing, Sarah Johnson encountered an access-denied error when attempting to open the Finance share.
 
-The folders have not yet been configured as network shares.
+Further investigation revealed that the `SG-Finance` group was missing from the folder's NTFS permissions at that time. The permission entry was restored, and successful access was verified from CLIENT01.
+
+The reason for the discrepancy between the earlier permission checks and subsequent testing was not established.
+
+The completed investigation and network access tests are documented in [Section 08 — Network Share Access Control and Troubleshooting](08-network-share-access-control.md).
 
 ## 9. Skills Practiced
 
@@ -198,11 +202,11 @@ The folders have not yet been configured as network shares.
 - The exact folder being tested must be confirmed during troubleshooting.
 - Security configurations should be validated rather than assumed correct.
 
-## 11. Next Steps
+## 11. Subsequent Lab Work
 
-- Configure Group Policy Objects.
-- Install a Windows 11 client workstation.
-- Join the workstation to the Active Directory domain.
-- Configure network shares.
-- Test actual employee access to departmental resources.
-- Troubleshoot authentication and authorization problems.
+The following exercises were completed after these initial NTFS permission checks:
+
+- [Group Policy deployment and verification](06-group-policy.md)
+- [Windows 11 client deployment and domain integration](07-windows-client-setup.md)
+- [SMB share access control and troubleshooting](08-network-share-access-control.md)
+- [Windows security event log analysis](09-security-event-log-analysis.md)
